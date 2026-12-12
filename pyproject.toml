@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xmg-audio-webui"
+version = "0.4"
+description = "XMG Audio · WebUI 版：本机语音网关 + WebUI + 通用 Agent Skill"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "numpy>=2.0",
+  "sounddevice>=0.5",
+  "sherpa-onnx==2.0.3",
+  "edge-tts>=7.4",
+  "pydantic>=2.6",
+  "ruamel.yaml>=0.18",
+  "platformdirs>=4.0",
+  "psutil>=5.9",
+  "miniaudio>=1.59",
+  "pypinyin>=0.50",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+xmg = "xmg_audio.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["xmg_audio*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "manual: 需要麦克风/扬声器/网络/真实 Key/真实宿主，默认跳过",
+  "host: 需要真实 Agent 宿主（Hermes/DSH/WorkBuddy），默认跳过",
+]
+addopts = "-m 'not manual and not host'"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+# 与旧工程保持一致：沿用 ruff 默认规则集（E4/E7/E9/F），只额外加导入排序。
+# 不启用 RUF001-003：本项目注释与文档大量使用中文全角标点，那会被误报成
+# "ambiguous unicode"。也不启用 E501：迁入的既有代码按 110 列书写，个别行
+# 因中文宽字符略超，重排反而降低可读性。
+select = ["E4", "E7", "E9", "F", "I"]

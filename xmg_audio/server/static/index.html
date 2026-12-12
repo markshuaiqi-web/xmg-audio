@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XMG Audio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="window">
+  <div class="titlebar">
+    <div class="lights"><span class="light close"></span><span class="light min"></span><span class="light max"></span></div>
+    <div class="title">XMG Audio</div>
+  </div>
+
+  <div class="body">
+    <nav class="sidebar" id="nav">
+      <button data-page="overview" class="on"><span class="icon">◎</span>概览</button>
+      <button data-page="agents"><span class="icon">☰</span>我的 Agent</button>
+      <button data-page="voice"><span class="icon">♪</span>语音模型</button>
+      <button data-page="wake"><span class="icon">◉</span>唤醒与声纹</button>
+      <button data-page="settings"><span class="icon">⚙</span>系统设置</button>
+    </nav>
+
+    <main class="main">
+
+      <!-- ============================================ 概览 -->
+      <section class="page on" id="page-overview">
+        <h1>概览</h1>
+        <p class="lede">后台服务状态、当前通话与可呼叫的助手。</p>
+
+        <div class="hero">
+          <div class="orb off" id="orb"></div>
+          <div>
+            <div class="phase" id="phase">正在连接…</div>
+            <div class="detail" id="phase-detail">—</div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="n" id="stat-callable">0</div><div class="k">可呼叫</div></div>
+          <div class="stat"><div class="n" id="stat-total">0</div><div class="k">已登记</div></div>
+          <div class="stat"><div class="n" id="stat-failed">0</div><div class="k">异常</div></div>
+          <div class="stat"><div class="n" id="stat-listen">—</div><div class="k">监听</div></div>
+        </div>
+
+        <h2>通话</h2>
+        <div class="card">
+          <div class="row">
+            <div class="grow">
+              <div class="label" id="call-line">没有进行中的通话</div>
+              <div class="sub" id="call-sub">喊唤醒词，或从下面选一位助手拨号。</div>
+            </div>
+            <button class="danger" id="btn-hangup" disabled>挂断</button>
+          </div>
+          <div class="row">
+            <div class="grow">
+              <div class="label">监听</div>
+              <div class="sub">关闭后不再响应唤醒词；挂断不受影响。</div>
+            </div>
+            <div class="switch" id="sw-listen" role="switch" aria-checked="false"></div>
+          </div>
+        </div>
+
+        <h2>快捷拨号</h2>
+        <div class="card" id="quick-dial">
+          <div class="empty">还没有可呼叫的助手。到「我的 Agent」添加。</div>
+        </div>
+        <div class="msg" id="msg-overview"></div>
+      </section>
+
+      <!-- ============================================ 我的 Agent -->
+      <section class="page" id="page-agents">
+        <h1>我的 Agent</h1>
+        <p class="lede">每个助手绑定一个固定会话；同一时间只接通一位。</p>
+
+        <div class="row" style="padding-top:0">
+          <div class="grow">
+            <div class="label">添加 Agent</div>
+            <div class="sub">生成一次性接入指令，交给目标项目里的 Agent 执行。</div>
+          </div>
+          <button class="primary" id="btn-add-agent">添加 Agent</button>
+        </div>
+
+        <div class="msg" id="msg-agent"></div>
+
+        <h2>已登记</h2>
+        <div class="card" id="agent-list">
+          <div class="empty">还没有登记任何 Agent。</div>
+        </div>
+
+        <div id="ticket-box" style="display:none">
+          <h2>接入指令</h2>
+          <div class="card">
+            <div class="sub" id="ticket-hint">把下面这条交给目标项目里的 Agent。</div>
+            <pre class="code" id="ticket-code"></pre>
+            <div class="row" style="margin-top:8px">
+              <div class="grow sub" id="ticket-expire"></div>
+              <button class="sm" id="btn-copy-ticket">复制</button>
+            </div>
+          </div>
+        </div>
+
+        <h2>MCP 连接配置</h2>
+        <div class="card">
+          <div class="sub">MCP 只授予通道权限，不授予管理权限。</div>
+          <pre class="code" id="mcp-config">加载中…</pre>
+          <div class="row" style="margin-top:8px">
+            <div class="grow"></div>
+            <button class="sm" id="btn-copy-mcp">复制 JSON</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ 语音模型 -->
+      <section class="page" id="page-voice">
+        <h1>语音模型</h1>
+        <p class="lede">识别、合成、实时通话三类服务各自独立配置凭据。</p>
+
+        <div class="seg" id="voice-tabs">
+          <button data-kind="asr">语音识别</button>
+          <button data-kind="tts" class="on">语音合成</button>
+          <button data-kind="realtime">实时通话</button>
+        </div>
+
+        <div class="msg" id="msg-voice"></div>
+
+        <h2 id="voice-heading">已配置</h2>
+        <div class="card" id="voice-list">
+          <div class="empty">这一区还没有服务。</div>
+        </div>
+
+        <h2>添加服务</h2>
+        <div class="card">
+          <div class="field">
+            <label class="sub">协议</label>
+            <select id="v-protocol"></select>
+            <div class="hint" id="v-protocol-hint"></div>
+          </div>
+          <div class="field">
+            <label class="sub">名称</label>
+            <input type="text" id="v-name" placeholder="例如：我的 MiMo">
+          </div>
+          <div class="field">
+            <label class="sub">服务地址</label>
+            <input type="text" id="v-base" placeholder="https://…（本地协议可留空）">
+          </div>
+          <div class="field">
+            <label class="sub">模型 / 音色</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <input type="text" id="v-model" placeholder="模型">
+              <input type="text" id="v-voice" placeholder="音色">
+            </div>
+          </div>
+          <div class="field">
+            <label class="sub">API Key</label>
+            <input type="password" id="v-key" placeholder="提交后不会回显" autocomplete="new-password">
+            <div class="hint">保存在系统凭据库；页面只显示是否已配置。</div>
+          </div>
+          <div class="row" style="border-top:none;padding-top:0">
+            <div class="grow"></div>
+            <button class="primary" id="btn-add-voice">添加</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ 唤醒与声纹 -->
+      <section class="page" id="page-wake">
+        <h1>唤醒与声纹</h1>
+        <p class="lede">唤醒词决定拨给谁；声纹决定是不是你本人在说话。</p>
+
+        <h2>唤醒词表</h2>
+        <div class="card">
+          <div class="row" style="padding-top:0">
+            <div class="grow">
+              <div class="label" id="wake-count">0 个唤醒词</div>
+              <div class="sub">每个可通话的助手至少有一个专属词。</div>
+            </div>
+            <button class="sm" id="btn-wake-refresh">重建词表</button>
+          </div>
+          <div id="wake-words" style="margin-top:8px"></div>
+        </div>
+
+        <h2>命中测试</h2>
+        <div class="card">
+          <div class="sub">只测路由，不会拨号。</div>
+          <div class="row" style="margin-top:8px">
+            <input type="text" id="wake-test-input" placeholder="输入一个唤醒词">
+            <button class="sm" id="btn-wake-test">测试</button>
+          </div>
+          <div class="msg" id="msg-wake"></div>
+        </div>
+
+        <h2>用户声纹</h2>
+        <div class="card">
+          <div class="row" style="padding-top:0">
+            <div class="grow">
+              <div class="label">启用声纹验证</div>
+              <div class="sub" id="speaker-reason">—</div>
+            </div>
+            <div class="switch" id="sw-speaker" role="switch" aria-checked="false"></div>
+          </div>
+          <div class="row">
+            <div class="grow">
+              <div class="label">阈值</div>
+              <div class="sub">越高越严格；区间 0.30 – 0.95。</div>
+            </div>
+            <input type="number" id="speaker-threshold" step="0.05" min="0.3" max="0.95" style="width:90px">
+            <button class="sm" id="btn-speaker-save">保存</button>
+          </div>
+          <div class="row">
+            <div class="grow sub">启用后未录入、验证失败或模型不可用都会**拒绝**通话，不会绕过。</div>
+          </div>
+        </div>
+        <div class="msg" id="msg-speaker"></div>
+
+        <h2>声纹录入</h2>
+        <div class="card" id="enroll-card">
+          <div class="row" style="padding-top:0">
+            <div class="grow">
+              <div class="label" id="vp-status">还没有录入声纹</div>
+              <div class="sub" id="vp-hint">录三段自己的声音，之后只有你本人能唤醒。</div>
+            </div>
+            <span class="tag" id="vp-tag">未录入</span>
+          </div>
+
+          <!-- 录入中：进度 + 逐段录音 -->
+          <div id="enroll-live" style="display:none">
+            <div class="row">
+              <div class="grow">
+                <div class="label" id="enroll-progress">第 1 / 3 段</div>
+                <div class="sub" id="enroll-tip">点下面的按钮，然后正常说一句话，约 3 秒。</div>
+              </div>
+            </div>
+            <div style="height:6px;background:var(--seg-bg);border-radius:999px;overflow:hidden;margin:6px 0 10px">
+              <div id="enroll-bar" style="height:100%;width:0%;background:var(--accent);transition:width .25s"></div>
+            </div>
+            <div class="row" style="border-top:none;padding-top:0">
+              <div class="grow"></div>
+              <button class="primary" id="btn-rec-sample">录第 1 段</button>
+              <button class="quiet" id="btn-rec-cancel">取消</button>
+            </div>
+          </div>
+
+          <!-- 未录入 / 已录入时的操作 -->
+          <div id="enroll-idle">
+            <div class="row" style="border-top:none;padding-top:0">
+              <div class="grow"></div>
+              <button class="primary" id="btn-rec-start">开始录入</button>
+              <button class="sm" id="btn-vp-verify" style="display:none">本人验证</button>
+              <button class="sm danger" id="btn-vp-delete" style="display:none">删除声纹</button>
+            </div>
+          </div>
+        </div>
+        <div class="msg" id="msg-enroll"></div>
+      </section>
+
+      <!-- ============================================ 系统设置 -->
+      <section class="page" id="page-settings">
+        <h1>系统设置</h1>
+        <p class="lede">服务地址、自启、诊断与数据管理。</p>
+
+        <h2>服务</h2>
+        <div class="card">
+          <div class="row" style="padding-top:0">
+            <div class="grow"><div class="label">状态</div><div class="sub" id="set-status">—</div></div>
+            <button class="sm" id="btn-restart">重启</button>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="label">版本</div><div class="sub" id="set-version">—</div></div>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="label">端口</div><div class="sub" id="set-port">—</div></div>
+          </div>
+          <div class="row">
+            <div class="grow">
+              <div class="label">登录自启</div>
+              <div class="sub">在终端运行 <code class="mono">xmg install --autostart</code> 开启。</div>
+            </div>
+          </div>
+        </div>
+
+        <h2>MCP</h2>
+        <div class="card">
+          <div class="sub">Agent 通过这个地址接入。它只授予通道权限。</div>
+          <pre class="code" id="set-mcp">—</pre>
+        </div>
+
+        <h2>诊断</h2>
+        <div class="card">
+          <div class="sub">检查模型与设备。缺失项会给出获取方式。</div>
+          <pre class="code" id="set-diag">运行 <span class="mono">xmg doctor</span> 查看完整诊断。</pre>
+        </div>
+        <div class="msg" id="msg-settings"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

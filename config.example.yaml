@@ -1,0 +1,97 @@
+# XMG Audio · WebUI 版 配置样例（0.4）
+# 首次启动会复制到数据目录；也可用 XMG_CONFIG 指定路径。
+# 密钥不写在这里：只填 credential_ref，实体存系统凭据库（见 docs/install.md）。
+
+persona:
+  name: 小禾
+  greeting: 我在
+  goodbye: 好，挂了啊
+  idle_goodbye: 先挂了，叫我再说。
+
+audio:
+  input_device: null      # null = 系统默认
+  output_device: null
+
+wake:
+  # 全局兜底唤醒词；每个身份的专属词在 agent.identities[].wake_words
+  keywords: ["小禾小禾"]
+  threshold: 0.35
+  voiceprint:
+    enabled: true
+    threshold: 0.50
+
+asr:
+  provider: sherpa_paraformer
+
+dialog:
+  idle_hangup_sec: 25
+  speech_limit: 180
+  overflow_hint: "完整回复在 {agent}。"
+  stop_phrases: [停, 停下, 停止, 停一下, 别说了, 不要说了, 闭嘴, 打住, 安静]
+  exit_phrases: [退出, 结束, 再见, 退下, 关掉, 关闭, 结束对话, 先这样]
+  exit_keys: [退下, 退出, 再见, 拜拜, 关掉, 关闭对话, 结束对话, 退了吧, 退了]
+  hangup_phrases: [挂断, 挂断电话, 挂电话, 我先挂了, 结束通话]
+
+# ------------------------------------------------------------------ 身份与通道
+# 由 Agent 按 Skill 登记写入；用户可在 WebUI 修改。不要手改成「让两个身份共用一条会话」。
+agent:
+  identities: []
+  channels: []
+
+# ------------------------------------------------------------------ 后台服务
+service:
+  host: 127.0.0.1
+  port: 8765
+  autostart: false
+  listen_on_start: true
+
+# ------------------------------------------------------------------ MCP
+mcp:
+  enabled: true
+  host: 127.0.0.1
+  port: 0              # 0 = 让系统分配，实际地址写进 instance.json
+  path: /mcp
+  ticket_ttl: 600
+
+security:
+  allowed_hosts: [127.0.0.1, localhost, "[::1]"]
+  require_token: true
+
+# ------------------------------------------------------------------ 语音服务（W07）
+# 分三类独立管理：asr / tts / realtime。可各建多条，选一条为默认。
+voices:
+  asr: []
+  tts: []
+  realtime: []
+
+# 内置 TTS provider（沿用已有实现；密钥走 credential_ref）
+tts:
+  active_voice: mimo:冰糖
+  fallback: [edge:zh-CN-YunxiNeural, system:Tingting]
+  providers:
+    mimo:
+      type: mimo
+      legacy_hermes_env: false
+      base_url: https://api.xiaomimimo.com/v1
+      model: mimo-v2.5-tts
+      stream: true
+      style_prompt: 语速自然，像在屋里说话，不要播音腔。
+      timeout_sec: 25
+      credential_ref: "xmg:tts:mimo"
+    edge:
+      type: edge
+    system:
+      type: system
+  voices:
+    - { id: mimo:冰糖, label: 冰糖·MiMo }
+    - { id: mimo:茉莉, label: 茉莉·MiMo }
+    - { id: mimo:苏打, label: 苏打·MiMo }
+    - { id: mimo:白桦, label: 白桦·MiMo }
+    - { id: edge:zh-CN-XiaoxiaoNeural, label: 晓晓·暖女 }
+    - { id: edge:zh-CN-YunxiNeural, label: 云希·阳光男 }
+    - { id: edge:zh-CN-YunyangNeural, label: 云扬·播报男 }
+    - { id: system:Tingting, label: 婷婷·系统 }
+
+server:
+  host: 127.0.0.1
+  port: 8765

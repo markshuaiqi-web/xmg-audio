@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+# 模型是大文件，外部链接，不入库
+models
+models/
+# 用户数据：密钥、声纹、会话
+.env
+*.log
+*.dmg
